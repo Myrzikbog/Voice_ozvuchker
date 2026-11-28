@@ -32,7 +32,7 @@ def separate_voices(model: str, src: Path, out_dir: Path) -> tuple[Path, Path]:
     """Разделить звук на голоса и всё остальное. Возвращает (vocals, no_vocals)."""
     cmd = [
         sys.executable, "-m", "demucs.separate",
-        "-n", model, "--two-stems", "vocals", "-d", "cpu", "-j", "1",
+        "-n", model, "--two-stems", "vocals", "-d", "cpu", "-j", "1", "--overlap", "0.1",
         "-o", str(out_dir), str(src),
     ]
     log.info("demucs: %s", " ".join(cmd))
@@ -90,14 +90,28 @@ def words_to_lines(words: list[Word], max_gap: float = 0.7, max_len: float = 8.0
     return lines
 
 
-def transcribe(model_name: str, language: str | None, audio: Path) -> list[dict]:
+def load_audio_16k(path: Path, ffmpeg: str = "ffmpeg"):
+    """Звук моно 16 кГц float32 — так его ждёт Whisper. Декодируем сами через ffmpeg,
+    чтобы не зависеть от версии PyAV."""
+    import numpy as np
+
+    proc = subprocess.run(
+        [ffmpeg, "-nostdin", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+        capture_output=True,
+        check=True,
+    )
+    return np.frombuffer(proc.stdout, np.int16).astype(np.float32) / 32768.0
+
+
+def transcribe(model_name: str, language: str | None, audio: Path, ffmpeg: str = "ffmpeg") -> list[dict]:
     """Найти реплики с таймкодами. Возвращает [{start, end, text}] в секундах."""
     from faster_whisper import WhisperModel  # тяжёлый импорт — только когда нужно
 
+    samples = load_audio_16k(audio, ffmpeg)
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
     try:
         segments, info = model.transcribe(
-            str(audio),
+            samples,
             language=language,
             word_timestamps=True,
             vad_filter=True,
