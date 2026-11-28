@@ -91,6 +91,7 @@ class UiSmokeTest {
         show { RoomScreen(vm, room(Status.LOBBY)) }
         assertText("ABCD")
         assertText("Выбрать видео из галереи")
+        assertText("Русский")
         assertText("Вася")
     }
 

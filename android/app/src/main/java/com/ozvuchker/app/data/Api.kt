@@ -96,8 +96,10 @@ class Api(private val baseUrl: () -> String) {
 
     // --- видео -----------------------------------------------------------------
 
-    suspend fun uploadVideo(code: String, token: String, body: RequestBody): Room =
-        roomCall(request("/api/rooms/$code/video", token).post(body).build())
+    suspend fun uploadVideo(code: String, token: String, body: RequestBody, language: String? = null): Room {
+        val query = if (language.isNullOrBlank()) "" else "?language=$language"
+        return roomCall(request("/api/rooms/$code/video$query", token).post(body).build())
+    }
 
     suspend fun download(
         code: String,

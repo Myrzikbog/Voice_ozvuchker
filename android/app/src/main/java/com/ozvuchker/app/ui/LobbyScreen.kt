@@ -3,6 +3,7 @@ package com.ozvuchker.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,13 +21,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -87,6 +94,7 @@ fun LobbyScreen(vm: AppViewModel, room: Room) {
 
         if (room.isHost) {
             SectionTitle("Видео")
+            LanguagePicker(vm.prefs.videoLanguage) { vm.prefs.videoLanguage = it }
             val progress = upload
             if (progress != null) {
                 Panel {
@@ -131,12 +139,34 @@ fun LobbyScreen(vm: AppViewModel, room: Room) {
     }
 }
 
+private val Languages = listOf("ru" to "Русский", "en" to "English", "" to "Авто")
+
+/** На каком языке говорят в видео — так Whisper точнее найдёт реплики. */
+@Composable
+private fun LanguagePicker(initial: String, onChange: (String) -> Unit) {
+    var selected by remember { mutableStateOf(initial) }
+    Text("На каком языке говорят в видео:", style = MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Languages.forEach { (code, title) ->
+            val active = selected == code
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (active) Accent else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (active) Color.Black else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clickable { selected = code; onChange(code) },
+            ) {
+                Text(title, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+            }
+        }
+    }
+}
+
 @Composable
 fun ProcessingScreen(room: Room) {
     val p = room.processing
     BigCenterMessage(
         title = p?.message?.ifBlank { null } ?: "Готовлю видео",
-        subtitle = "Сервер убирает голоса и ищет реплики. Обычно это 1–3 минуты.",
+        subtitle = "Сервер убирает голоса и ищет реплики. Минутный клип — несколько минут, зависит от мощности сервера.",
         progress = p?.progress?.toFloat()?.coerceIn(0f, 1f),
     )
 }

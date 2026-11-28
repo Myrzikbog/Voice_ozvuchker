@@ -326,7 +326,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 val body = UriRequestBody(context, uri, size) { p -> _uploadProgress.value = p }
-                onRoom(api.uploadVideo(s.code, s.token, body))
+                onRoom(api.uploadVideo(s.code, s.token, body, prefs.videoLanguage.ifBlank { null }))
             } catch (e: ApiException) {
                 message(e.message ?: "Не получилось загрузить видео")
             } catch (e: Exception) {

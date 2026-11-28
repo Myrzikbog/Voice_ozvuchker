@@ -26,6 +26,8 @@ MAX_PLAYERS = 12
 MAX_LINES = 400
 MAX_TAKE_BYTES = 30 * 1024 * 1024
 PREMIERE_DELAY_MS = 5000
+# Языки реплик, которые можно выбрать при загрузке (None = определить автоматически).
+LANGUAGES = {"ru", "en", "uk", "be", "kk", "de", "fr", "es", "it", "ja", "ko", "zh"}
 
 
 class NameBody(BaseModel):
@@ -188,7 +190,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # --- видео --------------------------------------------------------------
     @app.post("/api/rooms/{code}/video")
-    async def upload_video(code: str, request: Request, x_player_token: str | None = Header(default=None)) -> dict:
+    async def upload_video(
+        code: str,
+        request: Request,
+        language: str | None = Query(default=None),
+        x_player_token: str | None = Header(default=None),
+    ) -> dict:
         room = get_room(code)
         player = auth(room, x_player_token)
         require_host(room, player)
@@ -214,6 +221,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 require_status(fresh, "lobby", "markup", "done")
                 tmp.replace(media_dir / "upload.bin")
                 fresh["round"] += 1
+                fresh["language"] = language if language in LANGUAGES else None
                 fresh["status"] = "processing"
                 fresh["processing"] = {"step": "queued", "progress": 0.0, "message": "В очереди"}
                 fresh["video"] = None

@@ -111,6 +111,9 @@ class Pipeline:
         def progress(step: str, value: float, message: str) -> None:
             self._progress(code, round_, "processing", step, value, message)
 
+        room = self.store.load(code) or {}
+        language = room.get("language") or s.whisper_language
+
         progress("probe", 0.02, "Смотрю, что за видео")
         info = media.probe(s.ffprobe, src)
         duration = info["duration"]
@@ -156,7 +159,7 @@ class Pipeline:
         if use_whisper and info["hasAudio"]:
             progress("transcribe", 0.7, "Ищу реплики и текст")
             try:
-                raw = ml.transcribe(s.whisper_model, s.whisper_language, vocals, s.ffmpeg)
+                raw = ml.transcribe(s.whisper_model, language, vocals, s.ffmpeg)
                 lines = [
                     {
                         "id": new_id("l"),

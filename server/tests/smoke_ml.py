@@ -63,7 +63,7 @@ assert health["voiceRemoval"] and health["transcription"], "в образе не
 host = call("POST", "/api/rooms", data=json.dumps({"name": "CI"}).encode())
 code, token = host["code"], host["token"]
 with open(VIDEO, "rb") as fh:
-    call("POST", f"/api/rooms/{code}/video", token, data=fh.read(), ctype="video/mp4")
+    call("POST", f"/api/rooms/{code}/video?language=ru", token, data=fh.read(), ctype="video/mp4")
 
 started = time.time()
 room = wait(code, token, {"processing"})

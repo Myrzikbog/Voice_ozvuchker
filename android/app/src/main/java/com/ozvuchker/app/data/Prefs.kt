@@ -22,6 +22,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("shift", 0)
         set(value) = sp.edit().putInt("shift", value).apply()
 
+    /** Язык реплик для распознавания: "" — автоматически, иначе код (ru, en…). */
+    var videoLanguage: String
+        get() = sp.getString("lang", "ru").orEmpty()
+        set(value) = sp.edit().putString("lang", value).apply()
+
     var showText: Boolean
         get() = sp.getBoolean("showText", true)
         set(value) = sp.edit().putBoolean("showText", value).apply()

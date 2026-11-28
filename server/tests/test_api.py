@@ -87,8 +87,9 @@ def test_full_round(client, tmp_path):
     video = tmp_path / "clip.mp4"
     make_video(video)
     assert client.post(f"/api/rooms/{code}/video", content=b"x", headers=friend_h).status_code == 403
-    r = client.post(f"/api/rooms/{code}/video", content=video.read_bytes(), headers=host_h)
+    r = client.post(f"/api/rooms/{code}/video?language=ru", content=video.read_bytes(), headers=host_h)
     assert r.status_code == 200, r.text
+    assert r.json()["language"] == "ru"
     room = wait_status(client, code, host["token"], "markup")
     assert room["video"]["durationMs"] > 5000
     assert room["video"]["voicesRemoved"] is False
