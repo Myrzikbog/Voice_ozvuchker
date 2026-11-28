@@ -165,6 +165,9 @@ class UiSmokeTest {
 
     @Test
     fun lineEditorAdjustsTime() {
+        // Текстовое поле в диалоге под Robolectric держит часы анимаций «занятыми» —
+        // двигаем их вручную.
+        compose.mainClock.autoAdvance = false
         show {
             LineEditDialog(
                 line = lines[0],
@@ -177,7 +180,7 @@ class UiSmokeTest {
         }
         assertText("Начало: 0:01.0")
         compose.onAllNodesWithText("+0.5").onFirst().performClick()
-        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(500)
         assertText("Начало: 0:01.5")
     }
 
