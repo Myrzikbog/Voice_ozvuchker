@@ -113,6 +113,10 @@ fun RecordScreen(vm: AppViewModel, room: Room) {
             }
         }
 
+        room.error?.let { error ->
+            Panel(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp), color = RecordRed.copy(alpha = 0.2f)) { Text(error) }
+        }
+
         if (myLines.isEmpty()) {
             Panel(Modifier.padding(12.dp)) {
                 Text("В этом раунде у тебя нет реплик — жди премьеру 🍿", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

@@ -4,3 +4,6 @@ numpy==1.26.4
 demucs==4.0.1
 soundfile==0.12.1
 faster-whisper==1.1.1
+# faster-whisper 1.1 импортирует requests и рассчитан на huggingface-hub 0.x
+requests>=2.31
+huggingface-hub>=0.23,<1.0

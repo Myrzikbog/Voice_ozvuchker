@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import logging
 import threading
-import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -34,7 +33,7 @@ class NameBody(BaseModel):
 
 
 class LineBody(BaseModel):
-    id: str | None = Field(default=None, max_length=40)
+    id: str | None = Field(default=None, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
     startMs: int = Field(ge=0)
     endMs: int = Field(ge=0)
     text: str = Field(default="", max_length=500)
@@ -442,7 +441,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 f.unlink(missing_ok=True)
             if body.keepVideo and room.get("video"):
                 room["status"] = "markup"
-                room["video"]["practiceVersion"] = int(time.time())
             else:
                 room["status"] = "lobby"
                 room["video"] = None

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import shutil
 import threading
@@ -18,6 +19,7 @@ from typing import Iterator
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # без I и O, чтобы не путать с 1 и 0
 CODE_LENGTH = 4
+CODE_RE = re.compile(r"^[A-Z]{4}$")
 
 
 def now_ms() -> int:
@@ -64,6 +66,8 @@ class RoomStore:
     # --- CRUD -------------------------------------------------------------
     def load(self, code: str) -> dict | None:
         code = code.upper()
+        if not CODE_RE.match(code):
+            return None
         path = self._room_file(code)
         if not path.exists():
             return None
