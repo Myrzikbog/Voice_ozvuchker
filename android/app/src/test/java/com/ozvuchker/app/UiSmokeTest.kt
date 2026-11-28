@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 
 /** Каждый экран отрисовывается без падений и показывает главное. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h2400dp")
+@Config(sdk = [34], qualifiers = "w411dp-h1400dp-mdpi")
 class UiSmokeTest {
 
     @get:Rule
