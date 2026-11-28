@@ -27,7 +27,7 @@ jobs:
         working-directory: android
         run: |
           for attempt in 1 2 3; do
-            ./gradlew --no-daemon testReleaseUnitTest assembleRelease && exit 0
+            ./gradlew --no-daemon testDebugUnitTest assembleRelease && exit 0
             echo "::warning::Попытка $attempt не удалась, повторяю через 30 с"
             sleep 30
           done
