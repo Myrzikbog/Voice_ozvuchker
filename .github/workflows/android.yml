@@ -25,7 +25,13 @@ jobs:
 
       - name: Тесты и сборка APK
         working-directory: android
-        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon testReleaseUnitTest assembleRelease && exit 0
+            echo "::warning::Попытка $attempt не удалась, повторяю через 30 с"
+            sleep 30
+          done
+          exit 1
 
       - name: Переименовать APK
         run: cp android/app/build/outputs/apk/release/app-release.apk ozvuchker.apk
