@@ -356,23 +356,18 @@ fun LineEditDialog(
         onDismissRequest = onDismiss,
         title = { Text("Реплика") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it.take(500) },
-                    label = { Text("Текст оригинала (подсказка)") },
-                    modifier = Modifier.fillMaxWidth(),
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                LineEditorFields(
+                    text = text,
+                    onText = { text = it },
+                    start = start,
+                    end = end,
+                    durationMs = durationMs,
+                    currentPosition = currentPosition,
+                    onStart = { start = it },
+                    onEnd = { end = it },
+                    onDelete = onDelete,
                 )
-                TimeAdjuster("Начало", start, currentPosition) { start = it.clampSafe(0L, end - 300) }
-                TimeAdjuster("Конец", end, currentPosition) { end = it.clampSafe(start + 300, durationMs) }
-                Text(
-                    "Длина: ${"%.1f".format((end - start) / 1000.0)} с",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = RecordRed)) {
-                    Text("Удалить реплику")
-                }
             }
         },
         confirmButton = {
@@ -380,6 +375,39 @@ fun LineEditDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
     )
+}
+
+/** Поля редактора реплики. Время уже ограничено: начало ≥ 0, длина ≥ 0.3 с, конец ≤ длины видео. */
+@Composable
+fun LineEditorFields(
+    text: String,
+    onText: (String) -> Unit,
+    start: Long,
+    end: Long,
+    durationMs: Long,
+    currentPosition: () -> Long,
+    onStart: (Long) -> Unit,
+    onEnd: (Long) -> Unit,
+    onDelete: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { onText(it.take(500)) },
+            label = { Text("Текст оригинала (подсказка)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TimeAdjuster("Начало", start, currentPosition) { onStart(it.clampSafe(0L, end - 300)) }
+        TimeAdjuster("Конец", end, currentPosition) { onEnd(it.clampSafe(start + 300, durationMs)) }
+        Text(
+            "Длина: ${"%.1f".format((end - start) / 1000.0)} с",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = RecordRed)) {
+            Text("Удалить реплику")
+        }
+    }
 }
 
 @Composable

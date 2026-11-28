@@ -2,6 +2,10 @@ package com.ozvuchker.app
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -16,7 +20,7 @@ import com.ozvuchker.app.data.Take
 import com.ozvuchker.app.data.VideoInfo
 import com.ozvuchker.app.ui.App
 import com.ozvuchker.app.ui.HomeScreen
-import com.ozvuchker.app.ui.LineEditDialog
+import com.ozvuchker.app.ui.LineEditorFields
 import com.ozvuchker.app.ui.OzvuchkerTheme
 import com.ozvuchker.app.ui.RoomScreen
 import com.ozvuchker.app.ui.SettingsDialog
@@ -164,24 +168,35 @@ class UiSmokeTest {
     }
 
     @Test
-    fun lineEditorAdjustsTime() {
-        // Текстовое поле в диалоге под Robolectric держит часы анимаций «занятыми» —
-        // двигаем их вручную.
-        compose.mainClock.autoAdvance = false
+    fun lineEditorAdjustsAndClampsTime() {
         show {
-            LineEditDialog(
-                line = lines[0],
+            var start by remember { mutableLongStateOf(1000L) }
+            var end by remember { mutableLongStateOf(2500L) }
+            LineEditorFields(
+                text = "Привет, друг!",
+                onText = {},
+                start = start,
+                end = end,
                 durationMs = 10_000,
-                currentPosition = { 3000L },
-                onSave = {},
+                currentPosition = { 9_900L },
+                onStart = { start = it },
+                onEnd = { end = it },
                 onDelete = {},
-                onDismiss = {},
             )
         }
         assertText("Начало: 0:01.0")
         compose.onAllNodesWithText("+0.5").onFirst().performClick()
-        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
         assertText("Начало: 0:01.5")
+        // Начало нельзя сдвинуть ближе 0.3 с к концу (2.5 − 0.3 = 2.2)
+        compose.onAllNodesWithText("+0.5").onFirst().performClick()
+        compose.onAllNodesWithText("+0.5").onFirst().performClick()
+        compose.waitForIdle()
+        assertText("Начало: 0:02.2")
+        // Конец «= текущий момент» упирается в длину видео
+        compose.onAllNodesWithText("= текущий момент", substring = true)[1].performClick()
+        compose.waitForIdle()
+        assertText("Конец: 0:09.9")
     }
 
     @Test
