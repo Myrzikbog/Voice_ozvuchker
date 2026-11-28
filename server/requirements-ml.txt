@@ -7,5 +7,4 @@ faster-whisper==1.1.1
 # faster-whisper 1.1 импортирует requests и рассчитан на huggingface-hub 0.x
 requests>=2.31
 huggingface-hub>=0.23,<1.0
-# PyAV 15+ убрал параметр, который передаёт faster-whisper 1.1
-av>=11,<15
+# Звук для Whisper декодируем ffmpeg'ом (app/ml.py), поэтому версия PyAV не важна.
