@@ -1,0 +1,50 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Тесты и сборка APK
+        working-directory: android
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: Переименовать APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk ozvuchker.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ozvuchker-apk
+          path: ozvuchker.apk
+
+      - name: Опубликовать в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Озвучкер 0.1.${{ github.run_number }}
+          make_latest: true
+          files: ozvuchker.apk
+          body: |
+            Скачай **ozvuchker.apk** на телефон и установи (разреши установку из неизвестных источников).
+            Новые версии ставятся поверх старых.
+
+            Сборка из ветки `${{ github.ref_name }}`, коммит ${{ github.sha }}.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Микрофон на фоне кадра плёнки -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- плёнка -->
+    <path
+        android:fillColor="#33FFFFFF"
+        android:pathData="M30,34h48a4,4 0 0 1 4,4v32a4,4 0 0 1 -4,4h-48a4,4 0 0 1 -4,-4v-32a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#55FFFFFF"
+        android:pathData="M31,37h4v4h-4zM31,45h4v4h-4zM31,53h4v4h-4zM31,61h4v4h-4zM31,67h4v4h-4zM73,37h4v4h-4zM73,45h4v4h-4zM73,53h4v4h-4zM73,61h4v4h-4zM73,67h4v4h-4z" />
+    <!-- микрофон -->
+    <path
+        android:fillColor="#FFFFB020"
+        android:pathData="M54,30a8,8 0 0 1 8,8v16a8,8 0 0 1 -16,0v-16a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#FFFFB020"
+        android:pathData="M42,52h3a9,9 0 0 0 18,0h3a12,12 0 0 1 -10.5,11.9v6.1h5v3h-13v-3h5v-6.1a12,12 0 0 1 -10.5,-11.9z" />
+</vector>

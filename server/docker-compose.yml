@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        WITH_ML: "${WITH_ML:-1}"
+        WHISPER_MODEL: "${WHISPER_MODEL:-small}"
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      MAX_VIDEO_SECONDS: "${MAX_VIDEO_SECONDS:-600}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-500}"
+      WHISPER_LANGUAGE: "${WHISPER_LANGUAGE:-}"
+      ROOM_TTL_HOURS: "${ROOM_TTL_HOURS:-72}"
+    volumes:
+      - ./data:/data
+    ports:
+      # Приложение ходит на http://IP_СЕРВЕРА (порт 80)
+      - "${HTTP_PORT:-80}:8000"
+
+  # HTTPS (необязательно): DOMAIN=1-2-3-4.sslip.io docker compose --profile https up -d
+  # и поменяй HTTP_PORT на 8000, чтобы порт 80 достался Caddy.
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  caddy_data:

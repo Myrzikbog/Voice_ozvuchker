@@ -1,0 +1,68 @@
+{
+  "code": "XTHY",
+  "version": 11,
+  "createdAt": 1795888960471,
+  "updatedAt": 1795888961364,
+  "hostId": "p55326e65",
+  "status": "recording",
+  "round": 2,
+  "players": [
+    {
+      "id": "p55326e65",
+      "name": "Хост",
+      "ready": false,
+      "joinedAt": 1795888960471
+    },
+    {
+      "id": "p30195d97",
+      "name": "Вася",
+      "ready": false,
+      "joinedAt": 1795888960475
+    }
+  ],
+  "video": {
+    "durationMs": 4000,
+    "width": 320,
+    "height": 240,
+    "voicesRemoved": false,
+    "linesDetected": false,
+    "practiceVersion": 1795888961
+  },
+  "processing": null,
+  "lines": [
+    {
+      "id": "la4fd882b",
+      "startMs": 100,
+      "endMs": 900,
+      "text": "Привет",
+      "playerId": "p55326e65"
+    },
+    {
+      "id": "l5cf7e7b5",
+      "startMs": 1000,
+      "endMs": 1900,
+      "text": "Пока",
+      "playerId": "p30195d97"
+    },
+    {
+      "id": "l059cf115",
+      "startMs": 2000,
+      "endMs": 2900,
+      "text": "",
+      "playerId": "p55326e65"
+    }
+  ],
+  "takes": {
+    "la4fd882b": {
+      "playerId": "p55326e65",
+      "offsetMs": 50,
+      "durationMs": 1000,
+      "uploadedAt": 1795888961364
+    }
+  },
+  "result": null,
+  "premiereAt": null,
+  "error": null,
+  "serverTime": 1795888961364,
+  "me": "p55326e65"
+}

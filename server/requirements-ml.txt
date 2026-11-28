@@ -1,0 +1,6 @@
+# Тяжёлые библиотеки для удаления голосов и поиска реплик.
+# torch/torchaudio ставятся отдельно с CPU-индекса (см. Dockerfile).
+numpy==1.26.4
+demucs==4.0.1
+soundfile==0.12.1
+faster-whisper==1.1.1

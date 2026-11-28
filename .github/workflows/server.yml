@@ -1,0 +1,52 @@
+name: Server
+
+on:
+  push:
+    paths:
+      - "server/**"
+      - ".github/workflows/server.yml"
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r server/requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: server
+
+  # Настоящая сборка Docker-образа с Demucs и Whisper + прогон на клипе с речью.
+  docker-ml:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Сборка образа
+        run: docker build -t ozvuchker-server server
+
+      - name: Запуск сервера
+        run: |
+          docker run -d --name ozv -p 8000:8000 ozvuchker-server
+          for i in $(seq 1 30); do curl -fsS localhost:8000/api/health && break; sleep 2; done
+
+      - name: Клип с речью
+        run: |
+          espeak-ng -v ru -s 140 -w speech.wav "Привет, друг. Как твои дела? Сегодня мы будем озвучивать кино. Это будет очень смешно."
+          ffmpeg -y -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 \
+            -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=14" -i speech.wav \
+            -filter_complex "[1:a]volume=0.15[m];[2:a]aresample=44100,adelay=1000|1000,apad[s];[m][s]amix=inputs=2:duration=first:normalize=0[a]" \
+            -map 0:v -map "[a]" -t 14 -c:v libx264 -preset ultrafast -c:a aac clip.mp4
+
+      - name: Полный раунд с удалением голосов
+        run: python3 server/tests/smoke_ml.py http://localhost:8000 clip.mp4
+
+      - name: Логи сервера
+        if: always()
+        run: docker logs ozv 2>&1 | tail -150
